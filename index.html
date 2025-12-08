@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jazz Chord Voicing Generator</title>
+
+    <!-- Tone.js for audio playback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /*
+         * Jazz Chord Voicing Generator - Styles
+         * Design inspired by Blue Note Records aesthetic
+         * Dark theme with subtle blue accents
+         */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1a2e 50%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(100, 149, 237, 0.3);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #6495ed;
+            letter-spacing: 2px;
+        }
+
+        /* Controls Section */
+        .controls {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+        }
+
+        select {
+            background: #1a1a2e;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            min-width: 180px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236495ed' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:hover {
+            border-color: #6495ed;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #6495ed;
+            box-shadow: 0 0 0 2px rgba(100, 149, 237, 0.2);
+        }
+
+        /* Voicing Tabs */
+        .voicing-section {
+            margin-bottom: 25px;
+        }
+
+        .voicing-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .voicing-tab {
+            background: transparent;
+            border: 1px solid #333;
+            color: #888;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .voicing-tab:hover {
+            border-color: #6495ed;
+            color: #6495ed;
+        }
+
+        .voicing-tab.active {
+            background: #6495ed;
+            border-color: #6495ed;
+            color: #fff;
+        }
+
+        /* Voicing Info Display */
+        .voicing-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(100, 149, 237, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(100, 149, 237, 0.2);
+        }
+
+        .voicing-name {
+            font-size: 1.1rem;
+            color: #6495ed;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .voicing-notes {
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .voicing-description {
+            font-size: 0.8rem;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Piano Keyboard */
+        .piano-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .piano {
+            display: flex;
+            position: relative;
+            height: 180px;
+            background: #0a0a12;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .white-keys {
+            display: flex;
+            position: relative;
+        }
+
+        .white-key {
+            width: 45px;
+            height: 150px;
+            background: linear-gradient(180deg, #f8f8f8 0%, #e8e8e8 85%, #d0d0d0 100%);
+            border: 1px solid #999;
+            border-radius: 0 0 5px 5px;
+            margin-right: 2px;
+            cursor: pointer;
+            position: relative;
+            box-shadow:
+                0 5px 10px rgba(0, 0, 0, 0.3),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.1s ease;
+        }
+
+        .white-key:hover {
+            background: linear-gradient(180deg, #fff 0%, #f0f0f0 85%, #e0e0e0 100%);
+        }
+
+        .white-key.active {
+            background: linear-gradient(180deg, #6495ed 0%, #4a7bd4 85%, #3a6bc4 100%);
+            box-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2);
+            transform: translateY(2px);
+        }
+
+        .white-key .note-label {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: #666;
+            pointer-events: none;
+        }
+
+        .white-key.active .note-label {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .black-keys {
+            position: absolute;
+            display: flex;
+            top: 15px;
+            left: 15px;
+            pointer-events: none;
+        }
+
+        .black-key-spacer {
+            width: 47px;
+            height: 1px;
+        }
+
+        .black-key {
+            width: 30px;
+            height: 95px;
+            background: linear-gradient(180deg, #333 0%, #1a1a1a 70%, #0a0a0a 100%);
+            border-radius: 0 0 4px 4px;
+            position: absolute;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow:
+                0 5px 10px rgba(0, 0, 0, 0.5),
+                inset 0 -5px 10px rgba(255, 255, 255, 0.05);
+            transition: all 0.1s ease;
+            z-index: 10;
+        }
+
+        .black-key:hover {
+            background: linear-gradient(180deg, #444 0%, #2a2a2a 70%, #1a1a1a 100%);
+        }
+
+        .black-key.active {
+            background: linear-gradient(180deg, #4a7bd4 0%, #3a6bc4 70%, #2a5bb4 100%);
+            box-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.5),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.1);
+            transform: translateY(2px);
+            height: 93px;
+        }
+
+        .black-key .note-label {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: #888;
+            pointer-events: none;
+        }
+
+        .black-key.active .note-label {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Play Button */
+        .play-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #6495ed 0%, #4a7bd4 100%);
+            border: none;
+            color: #fff;
+            padding: 15px 50px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 20px rgba(100, 149, 237, 0.3);
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 149, 237, 0.4);
+        }
+
+        .play-btn:active {
+            transform: translateY(0);
+        }
+
+        .play-btn:disabled {
+            background: #333;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Footer Info */
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(100, 149, 237, 0.2);
+            margin-top: 30px;
+        }
+
+        footer p {
+            font-size: 0.75rem;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .piano {
+                transform: scale(0.8);
+                transform-origin: center;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Jazz Voicings</h1>
+            <p class="subtitle">Explore Authentic Piano Chord Voicings</p>
+        </header>
+
+        <!-- Root and Chord Type Selection -->
+        <div class="controls">
+            <div class="control-group">
+                <label>Root Note</label>
+                <select id="rootSelect">
+                    <option value="C">C</option>
+                    <option value="C#">C# / Db</option>
+                    <option value="D">D</option>
+                    <option value="D#">D# / Eb</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="F#">F# / Gb</option>
+                    <option value="G">G</option>
+                    <option value="G#">G# / Ab</option>
+                    <option value="A">A</option>
+                    <option value="A#">A# / Bb</option>
+                    <option value="B">B</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Chord Type</label>
+                <select id="chordSelect">
+                    <option value="maj7">Major 7</option>
+                    <option value="min7">Minor 7</option>
+                    <option value="dom7">Dominant 7</option>
+                    <option value="min7b5">Minor 7b5 (Half-Dim)</option>
+                    <option value="dim7">Diminished 7</option>
+                    <option value="maj9">Major 9</option>
+                    <option value="min9">Minor 9</option>
+                    <option value="dom9">Dominant 9</option>
+                    <option value="dom13">Dominant 13</option>
+                    <option value="dom7sharp11">7#11 (Lydian Dom)</option>
+                    <option value="dom7alt">7alt (Altered)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Voicing Selection Tabs -->
+        <div class="voicing-section">
+            <div class="voicing-tabs" id="voicingTabs">
+                <!-- Tabs will be generated by JavaScript -->
+            </div>
+
+            <div class="voicing-info" id="voicingInfo">
+                <div class="voicing-name" id="voicingName">Select a chord</div>
+                <div class="voicing-notes" id="voicingNotes">-</div>
+                <div class="voicing-description" id="voicingDescription">Choose a root note and chord type to explore voicings</div>
+            </div>
+        </div>
+
+        <!-- Piano Keyboard -->
+        <div class="piano-container">
+            <div class="piano" id="piano">
+                <!-- Piano keys will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Play Button -->
+        <div class="play-section">
+            <button class="play-btn" id="playBtn">Play Voicing</button>
+        </div>
+
+        <footer>
+            <p>
+                Voicings include rootless shells, Drop 2, and Bill Evans-style voicings.<br>
+                These are practical voicings used by professional jazz pianists.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Jazz Chord Voicing Generator
+         *
+         * This application generates authentic jazz piano voicings, NOT simple stacked thirds.
+         *
+         * VOICING PHILOSOPHY:
+         * ------------------
+         * Jazz pianists rarely play chords in root position with stacked thirds. Instead, they use:
+         *
+         * 1. ROOTLESS VOICINGS (Type A & B):
+         *    - Leave out the root (bass player covers it)
+         *    - Type A: 3-5-7-9 (3rd on bottom)
+         *    - Type B: 7-9-3-5 (7th on bottom)
+         *    - Common in combo settings
+         *
+         * 2. SHELL VOICINGS:
+         *    - Just 3rd and 7th (the essential chord tones)
+         *    - Add one extension for color
+         *    - Very practical for comping
+         *
+         * 3. DROP 2 VOICINGS:
+         *    - Take a close position chord and drop the 2nd voice from top down an octave
+         *    - Creates wider, more open sound
+         *    - Great for two-hand voicings
+         *
+         * 4. BILL EVANS STYLE:
+         *    - Often includes the root in left hand with upper structure in right
+         *    - Rich, quartal movements
+         *    - Inner voice movement
+         *
+         * 5. FOURTH VOICINGS (SO WHAT / QUARTAL):
+         *    - Stacked fourths
+         *    - Modern, open sound
+         *    - Associated with modal jazz
+         *
+         * All voicings are kept within practical range (roughly octave and a half)
+         * and are playable with one or two hands.
+         */
+
+        // ============================================
+        // CONSTANTS AND CONFIGURATION
+        // ============================================
+
+        // Note names in chromatic order
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+        // Enharmonic equivalents for display
+        const ENHARMONIC = {
+            'C#': 'Db', 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb'
+        };
+
+        // Piano range: C3 to C5 (2 octaves + 1 note)
+        const OCTAVE_START = 3;
+        const OCTAVE_END = 5;
+
+        // MIDI note number for C3 (middle C is C4 = 60, so C3 = 48)
+        const C3_MIDI = 48;
+
+        /**
+         * COMPREHENSIVE VOICING DATABASE
+         *
+         * Each chord type has 2-3 voicings representing different jazz approaches.
+         * Intervals are in semitones from the root.
+         *
+         * These voicings are designed to:
+         * - Sound authentic to jazz tradition
+         * - Be practical to play on piano
+         * - Stay within roughly 1.5 octave spread
+         * - Demonstrate different voicing concepts
+         */
+        const VOICINGS = {
+            /**
+             * MAJOR 7 VOICINGS
+             * Character: Bright, sophisticated, stable
+             * Intervals: 1-3-5-7 (0-4-7-11)
+             */
+            maj7: [
+                {
+                    name: "Rootless Type A",
+                    // 3-5-7-9: E-G-B-D over C (voiced in middle register)
+                    intervals: [4, 7, 11, 14],
+                    description: "Classic rootless voicing - 3rd, 5th, 7th, 9th. Works great in combo settings."
+                },
+                {
+                    name: "Drop 2",
+                    // Root position drop 2: 5-1-3-7 (G-C-E-B)
+                    intervals: [-5, 0, 4, 11],
+                    description: "Drop 2 voicing with root - full, rich sound. 5th dropped to bass."
+                },
+                {
+                    name: "Bill Evans Style",
+                    // Root in bass, then 7-9-3 above: C-B-D-E
+                    intervals: [0, 11, 14, 16],
+                    description: "Root with upper structure - major 7th on top creates characteristic Evans sound."
+                }
+            ],
+
+            /**
+             * MINOR 7 VOICINGS
+             * Character: Dark, mellow, soulful
+             * Intervals: 1-b3-5-b7 (0-3-7-10)
+             */
+            min7: [
+                {
+                    name: "Rootless Type A",
+                    // b3-5-b7-9: Eb-G-Bb-D over C
+                    intervals: [3, 7, 10, 14],
+                    description: "Rootless voicing for minor 7 - smooth and dark."
+                },
+                {
+                    name: "So What Voicing",
+                    // Quartal voicing: 5-9-b3-11 (stacked 4ths): G-D-Eb-A (adjusted for Cmin7)
+                    // Actually the classic: 1-4-b7-b3-5 but we'll use: D-G-C-F-Bb (on D)
+                    // For C: 5-1-4-b7: G-C-F-Bb
+                    intervals: [7, 12, 17, 22],
+                    description: "Quartal 'So What' voicing - stacked fourths, modal jazz sound."
+                },
+                {
+                    name: "Shell + 9",
+                    // b7-9-b3: Bb-D-Eb (over C)
+                    intervals: [10, 14, 15],
+                    description: "Minimal shell voicing with 9th - very clean, modern."
+                }
+            ],
+
+            /**
+             * DOMINANT 7 VOICINGS
+             * Character: Tension, movement, blues
+             * Intervals: 1-3-5-b7 (0-4-7-10)
+             */
+            dom7: [
+                {
+                    name: "Rootless Type A",
+                    // 3-13-b7-9: E-A-Bb-D over C7
+                    intervals: [4, 9, 10, 14],
+                    description: "Rootless with 13th - classic Bud Powell/Red Garland sound."
+                },
+                {
+                    name: "Rootless Type B",
+                    // b7-9-3-13: Bb-D-E-A over C7
+                    intervals: [10, 14, 16, 21],
+                    description: "Type B rootless - 7th in bass, different inversion for voice leading."
+                },
+                {
+                    name: "Tritone Shell",
+                    // Just 3-b7 (the tritone) plus 9: E-Bb-D
+                    intervals: [4, 10, 14],
+                    description: "Essential tritone (3-7) with 9th - minimal but complete."
+                }
+            ],
+
+            /**
+             * MINOR 7 FLAT 5 (HALF-DIMINISHED) VOICINGS
+             * Character: Tense, yearning, leading to resolution
+             * Intervals: 1-b3-b5-b7 (0-3-6-10)
+             * Often functions as ii chord in minor keys
+             */
+            min7b5: [
+                {
+                    name: "Rootless Type A",
+                    // b3-b5-b7-9: Eb-Gb-Bb-D over C
+                    intervals: [3, 6, 10, 14],
+                    description: "Rootless with natural 9 - smoother sound, less diminished."
+                },
+                {
+                    name: "Drop 2",
+                    // b5-1-b3-b7: Gb-C-Eb-Bb
+                    intervals: [-6, 0, 3, 10],
+                    description: "Drop 2 with root - darker, fuller sound."
+                },
+                {
+                    name: "Shell + 11",
+                    // b7-b3-11: Bb-Eb-F over C
+                    intervals: [10, 15, 17],
+                    description: "Shell with 11th - contemporary sound, nice tension."
+                }
+            ],
+
+            /**
+             * DIMINISHED 7 VOICINGS
+             * Character: Unstable, passing, mysterious
+             * Intervals: 1-b3-b5-bb7(6) (0-3-6-9)
+             * Symmetrical - same notes appear every minor 3rd
+             */
+            dim7: [
+                {
+                    name: "Close Position",
+                    // 1-b3-b5-bb7: C-Eb-Gb-Bbb(A)
+                    intervals: [0, 3, 6, 9],
+                    description: "Standard diminished 7 - symmetrical, every note is 3 semitones apart."
+                },
+                {
+                    name: "Spread Voicing",
+                    // bb7-b3-b5-1: A-Eb-Gb-C (spread across range)
+                    intervals: [-3, 3, 6, 12],
+                    description: "Spread diminished - same notes, more open sound."
+                },
+                {
+                    name: "With Major 7",
+                    // 1-b3-b5-7 (dim/maj7): C-Eb-Gb-B
+                    intervals: [0, 3, 6, 11],
+                    description: "Diminished with major 7 - jazzy variation, great for passing chords."
+                }
+            ],
+
+            /**
+             * MAJOR 9 VOICINGS
+             * Character: Lush, dreamy, sophisticated
+             * Intervals: 1-3-5-7-9 (0-4-7-11-14)
+             */
+            maj9: [
+                {
+                    name: "Kenny Barron Style",
+                    // 7-9-3-5: B-D-E-G over C
+                    intervals: [11, 14, 16, 19],
+                    description: "Upper structure only - very modern, open sound."
+                },
+                {
+                    name: "Full Drop 2",
+                    // 5-9-3-7: G-D-E-B
+                    intervals: [7, 14, 16, 23],
+                    description: "Drop 2 major 9 - rich and full, spans wider range."
+                },
+                {
+                    name: "Cluster Voicing",
+                    // 1-7-9-3: C-B-D-E (tight cluster in right hand area)
+                    intervals: [0, 11, 14, 16],
+                    description: "Root with cluster above - Bill Evans influence, close intervals."
+                }
+            ],
+
+            /**
+             * MINOR 9 VOICINGS
+             * Character: Soulful, deep, expressive
+             * Intervals: 1-b3-5-b7-9 (0-3-7-10-14)
+             */
+            min9: [
+                {
+                    name: "Rootless Type A",
+                    // b3-5-b7-9: Eb-G-Bb-D
+                    intervals: [3, 7, 10, 14],
+                    description: "Standard rootless minor 9 - warm and full."
+                },
+                {
+                    name: "Herbie Hancock Style",
+                    // 5-9-b3-b7: G-D-Eb-Bb (spread)
+                    intervals: [7, 14, 15, 22],
+                    description: "Spread voicing - more modern, Herbie Hancock influence."
+                },
+                {
+                    name: "Quartal Min9",
+                    // b7-b3-5-9: Bb-Eb-G-D (4ths and 5ths)
+                    intervals: [10, 15, 19, 26],
+                    description: "Quartal approach - stacked fourths, very open."
+                }
+            ],
+
+            /**
+             * DOMINANT 9 VOICINGS
+             * Character: Rich, bluesy, soulful
+             * Intervals: 1-3-5-b7-9 (0-4-7-10-14)
+             */
+            dom9: [
+                {
+                    name: "Rootless Type A",
+                    // 3-5-b7-9: E-G-Bb-D over C9
+                    intervals: [4, 7, 10, 14],
+                    description: "Classic rootless dominant 9 - works in most contexts."
+                },
+                {
+                    name: "Rootless Type B",
+                    // b7-9-3-5: Bb-D-E-G
+                    intervals: [10, 14, 16, 19],
+                    description: "Type B - 7th on bottom, nice for voice leading down to IV."
+                },
+                {
+                    name: "Gospel/Blues Style",
+                    // 1-3-b7-9: C-E-Bb-D (root + shell + 9)
+                    intervals: [0, 4, 10, 14],
+                    description: "Root with tritone and 9 - bluesy, soulful sound."
+                }
+            ],
+
+            /**
+             * DOMINANT 13 VOICINGS
+             * Character: Full, orchestral, sophisticated
+             * Intervals: 1-3-5-b7-9-13 (0-4-7-10-14-21)
+             * Note: 11 usually omitted (clashes with 3)
+             */
+            dom13: [
+                {
+                    name: "Rootless 13",
+                    // 3-13-b7-9: E-A-Bb-D over C13
+                    intervals: [4, 9, 10, 14],
+                    description: "Rootless with 13th - Basie style, swinging."
+                },
+                {
+                    name: "Full Dom13",
+                    // 1-3-b7-9-13: C-E-Bb-D-A
+                    intervals: [0, 4, 10, 14, 21],
+                    description: "Full voicing with root - big band sound."
+                },
+                {
+                    name: "Shell 13",
+                    // 3-b7-13: E-Bb-A
+                    intervals: [4, 10, 21],
+                    description: "Minimal shell with 13 - clean and clear."
+                }
+            ],
+
+            /**
+             * 7#11 (LYDIAN DOMINANT) VOICINGS
+             * Character: Bright tension, colorful, Herbie Hancock
+             * Intervals: 1-3-5-b7-#11 (0-4-7-10-18)
+             * Used over bII7 (tritone sub) or as color
+             */
+            dom7sharp11: [
+                {
+                    name: "Rootless #11",
+                    // 3-#11-b7-9: E-F#-Bb-D over C7#11
+                    intervals: [4, 6, 10, 14],
+                    description: "Rootless with #11 - bright, Lydian color."
+                },
+                {
+                    name: "Upper Structure Triad",
+                    // b7 + D major triad: Bb-D-F#-A (II over V sound)
+                    intervals: [10, 14, 18, 21],
+                    description: "Upper structure II triad over b7 - hip modern sound."
+                },
+                {
+                    name: "Full Lydian Dom",
+                    // 1-3-b7-9-#11: C-E-Bb-D-F#
+                    intervals: [0, 4, 10, 14, 18],
+                    description: "Complete Lydian dominant - all essential tensions."
+                }
+            ],
+
+            /**
+             * 7ALT (ALTERED DOMINANT) VOICINGS
+             * Character: Maximum tension, chromatic, outside
+             * Altered = b9, #9, b5/#11, #5/b13
+             * Intervals: 1-3-#5-b7-b9-#9 (various combinations)
+             * Used to create strong pull to resolution
+             */
+            dom7alt: [
+                {
+                    name: "Classic Altered",
+                    // 3-b7-b9-#9: E-Bb-Db-D# over C7alt
+                    intervals: [4, 10, 13, 15],
+                    description: "Classic altered sound - b9 and #9 together, maximum tension."
+                },
+                {
+                    name: "Altered with #5",
+                    // 3-#5-b7-#9: E-G#-Bb-D#
+                    intervals: [4, 8, 10, 15],
+                    description: "Altered with #5/b13 - dark, mysterious tension."
+                },
+                {
+                    name: "Tritone Sub Voicing",
+                    // Essentially Gb9 voicing: 3-b7-9 of Gb = Bb-E-Ab = Bb-E-Ab over C
+                    // This is 3-#5-b7-b9: tritone sub sound
+                    intervals: [4, 8, 10, 13],
+                    description: "Tritone substitution approach - think Gb7 over C7."
+                }
+            ]
+        };
+
+        // ============================================
+        // APPLICATION STATE
+        // ============================================
+
+        let state = {
+            root: 'C',
+            chordType: 'maj7',
+            currentVoicingIndex: 0,
+            sampler: null,
+            isLoaded: false
+        };
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        /**
+         * Convert note name + octave to MIDI note number
+         * C4 (middle C) = 60
+         */
+        function noteToMidi(noteName, octave) {
+            const noteIndex = NOTE_NAMES.indexOf(noteName);
+            return (octave + 1) * 12 + noteIndex;
+        }
+
+        /**
+         * Convert MIDI note number to note name with octave
+         */
+        function midiToNoteName(midi) {
+            const noteIndex = midi % 12;
+            const octave = Math.floor(midi / 12) - 1;
+            return NOTE_NAMES[noteIndex] + octave;
+        }
+
+        /**
+         * Get display name for a note (uses flats for black keys in flat keys)
+         */
+        function getDisplayNoteName(noteName) {
+            // For simplicity, we'll show sharps but could be enhanced
+            return noteName;
+        }
+
+        /**
+         * Calculate the actual MIDI notes for a voicing given a root
+         */
+        function calculateVoicingNotes(root, voicing) {
+            const rootMidi = noteToMidi(root, 4); // Start from C4 as reference
+
+            return voicing.intervals.map(interval => {
+                let midi = rootMidi + interval;
+
+                // Adjust octave to keep voicing in reasonable range (C3 to C5)
+                // We want most voicings centered around C4
+                while (midi < C3_MIDI) midi += 12;
+                while (midi > C3_MIDI + 24) midi -= 12;
+
+                return midi;
+            });
+        }
+
+        /**
+         * Get note names from MIDI numbers for display
+         */
+        function getVoicingNoteNames(midiNotes) {
+            return midiNotes.map(midi => {
+                const noteIndex = midi % 12;
+                const octave = Math.floor(midi / 12) - 1;
+                let noteName = NOTE_NAMES[noteIndex];
+                // Show enharmonic for display if it's a sharp
+                if (ENHARMONIC[noteName]) {
+                    noteName = noteName + '/' + ENHARMONIC[noteName];
+                }
+                return noteName;
+            }).join(' - ');
+        }
+
+        // ============================================
+        // AUDIO SETUP (Tone.js)
+        // ============================================
+
+        /**
+         * Initialize the Tone.js sampler with piano sounds
+         * Uses Salamander Grand Piano samples from a CDN
+         */
+        async function initAudio() {
+            const playBtn = document.getElementById('playBtn');
+            playBtn.disabled = true;
+            playBtn.textContent = 'Loading Piano...';
+
+            try {
+                // Use Tone.js built-in Sampler with piano samples
+                // These are from the Salamander Grand Piano, a high-quality free sample library
+                state.sampler = new Tone.Sampler({
+                    urls: {
+                        'C4': 'C4.mp3',
+                        'D#4': 'Ds4.mp3',
+                        'F#4': 'Fs4.mp3',
+                        'A4': 'A4.mp3',
+                        'C5': 'C5.mp3',
+                        'D#5': 'Ds5.mp3',
+                        'F#5': 'Fs5.mp3',
+                        'A5': 'A5.mp3',
+                        'C3': 'C3.mp3',
+                        'D#3': 'Ds3.mp3',
+                        'F#3': 'Fs3.mp3',
+                        'A3': 'A3.mp3',
+                    },
+                    release: 1,
+                    baseUrl: 'https://tonejs.github.io/audio/salamander/',
+                    onload: () => {
+                        state.isLoaded = true;
+                        playBtn.disabled = false;
+                        playBtn.textContent = 'Play Voicing';
+                    }
+                }).toDestination();
+            } catch (error) {
+                console.error('Error loading audio:', error);
+                playBtn.textContent = 'Audio Error';
+            }
+        }
+
+        /**
+         * Play the current voicing
+         * Notes are played with slight stagger for more realistic piano sound
+         */
+        async function playVoicing() {
+            if (!state.isLoaded || !state.sampler) return;
+
+            // Ensure audio context is started (required by browsers)
+            await Tone.start();
+
+            const voicings = VOICINGS[state.chordType];
+            const voicing = voicings[state.currentVoicingIndex];
+            const midiNotes = calculateVoicingNotes(state.root, voicing);
+
+            // Convert MIDI notes to Tone.js note format
+            const notes = midiNotes.map(midi => midiToNoteName(midi));
+
+            // Play notes with slight stagger (rolled chord effect, very subtle)
+            const now = Tone.now();
+            notes.forEach((note, index) => {
+                // 15ms stagger between notes for natural feel
+                state.sampler.triggerAttackRelease(note, '2n', now + (index * 0.015));
+            });
+        }
+
+        // ============================================
+        // PIANO KEYBOARD RENDERING
+        // ============================================
+
+        /**
+         * Generate the piano keyboard HTML
+         * Creates 2 octaves from C3 to C5
+         */
+        function renderPiano() {
+            const piano = document.getElementById('piano');
+
+            // White keys container
+            const whiteKeysDiv = document.createElement('div');
+            whiteKeysDiv.className = 'white-keys';
+
+            // Black keys container (positioned absolutely)
+            const blackKeysDiv = document.createElement('div');
+            blackKeysDiv.className = 'black-keys';
+
+            // White key note names in order
+            const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+            // Black key positions relative to white keys
+            // After C, D, skip E, after F, G, A, skip B
+            const blackKeyPositions = [0, 1, 3, 4, 5]; // C#, D#, F#, G#, A#
+
+            // Generate keys for each octave (3, 4) plus final C5
+            for (let octave = OCTAVE_START; octave <= OCTAVE_END; octave++) {
+                const notesToRender = octave === OCTAVE_END ? ['C'] : whiteNotes;
+
+                notesToRender.forEach((note, index) => {
+                    // Create white key
+                    const whiteKey = document.createElement('div');
+                    whiteKey.className = 'white-key';
+                    const midi = noteToMidi(note, octave);
+                    whiteKey.dataset.midi = midi;
+
+                    // Note label
+                    const label = document.createElement('span');
+                    label.className = 'note-label';
+                    label.textContent = note + octave;
+                    whiteKey.appendChild(label);
+
+                    whiteKeysDiv.appendChild(whiteKey);
+                });
+
+                // Create black keys for this octave (skip for final C5)
+                if (octave < OCTAVE_END) {
+                    blackKeyPositions.forEach(pos => {
+                        const blackNote = NOTE_NAMES[NOTE_NAMES.indexOf(whiteNotes[pos]) + 1];
+                        const blackKey = document.createElement('div');
+                        blackKey.className = 'black-key';
+                        const midi = noteToMidi(blackNote, octave);
+                        blackKey.dataset.midi = midi;
+
+                        // Calculate position
+                        // Each white key is 47px wide (45px + 2px margin)
+                        const octaveOffset = (octave - OCTAVE_START) * 7 * 47;
+                        const keyOffset = pos * 47 + 32; // 32px offset to center on gap
+                        blackKey.style.left = (octaveOffset + keyOffset) + 'px';
+
+                        // Note label
+                        const label = document.createElement('span');
+                        label.className = 'note-label';
+                        const displayNote = blackNote + '/' + ENHARMONIC[blackNote];
+                        label.textContent = blackNote.replace('#', '#');
+                        blackKey.appendChild(label);
+
+                        blackKeysDiv.appendChild(blackKey);
+                    });
+                }
+            }
+
+            piano.appendChild(whiteKeysDiv);
+            piano.appendChild(blackKeysDiv);
+        }
+
+        /**
+         * Highlight the notes of the current voicing on the keyboard
+         */
+        function highlightVoicing() {
+            // Clear all highlights
+            document.querySelectorAll('.white-key, .black-key').forEach(key => {
+                key.classList.remove('active');
+            });
+
+            // Get current voicing notes
+            const voicings = VOICINGS[state.chordType];
+            const voicing = voicings[state.currentVoicingIndex];
+            const midiNotes = calculateVoicingNotes(state.root, voicing);
+
+            // Highlight each note
+            midiNotes.forEach(midi => {
+                const key = document.querySelector(`[data-midi="${midi}"]`);
+                if (key) {
+                    key.classList.add('active');
+                }
+            });
+
+            // Update voicing info display
+            updateVoicingInfo(voicing, midiNotes);
+        }
+
+        // ============================================
+        // UI UPDATES
+        // ============================================
+
+        /**
+         * Update the voicing tabs based on current chord type
+         */
+        function updateVoicingTabs() {
+            const tabsContainer = document.getElementById('voicingTabs');
+            tabsContainer.innerHTML = '';
+
+            const voicings = VOICINGS[state.chordType];
+
+            voicings.forEach((voicing, index) => {
+                const tab = document.createElement('button');
+                tab.className = 'voicing-tab' + (index === state.currentVoicingIndex ? ' active' : '');
+                tab.textContent = `Voicing ${index + 1}`;
+                tab.addEventListener('click', () => {
+                    state.currentVoicingIndex = index;
+                    updateVoicingTabs();
+                    highlightVoicing();
+                });
+                tabsContainer.appendChild(tab);
+            });
+        }
+
+        /**
+         * Update the voicing information display
+         */
+        function updateVoicingInfo(voicing, midiNotes) {
+            const nameEl = document.getElementById('voicingName');
+            const notesEl = document.getElementById('voicingNotes');
+            const descEl = document.getElementById('voicingDescription');
+
+            // Chord symbol
+            const chordSymbols = {
+                maj7: 'maj7',
+                min7: 'min7',
+                dom7: '7',
+                min7b5: 'min7b5',
+                dim7: 'dim7',
+                maj9: 'maj9',
+                min9: 'min9',
+                dom9: '9',
+                dom13: '13',
+                dom7sharp11: '7#11',
+                dom7alt: '7alt'
+            };
+
+            nameEl.textContent = `${state.root}${chordSymbols[state.chordType]} - ${voicing.name}`;
+            notesEl.textContent = getVoicingNoteNames(midiNotes);
+            descEl.textContent = voicing.description;
+        }
+
+        /**
+         * Handle chord selection change
+         */
+        function updateChord() {
+            state.root = document.getElementById('rootSelect').value;
+            state.chordType = document.getElementById('chordSelect').value;
+            state.currentVoicingIndex = 0;
+
+            updateVoicingTabs();
+            highlightVoicing();
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        /**
+         * Initialize the application
+         */
+        function init() {
+            // Render piano keyboard
+            renderPiano();
+
+            // Initialize audio
+            initAudio();
+
+            // Set up event listeners
+            document.getElementById('rootSelect').addEventListener('change', updateChord);
+            document.getElementById('chordSelect').addEventListener('change', updateChord);
+            document.getElementById('playBtn').addEventListener('click', playVoicing);
+
+            // Initial render
+            updateVoicingTabs();
+            highlightVoicing();
+        }
+
+        // Start the app when DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
